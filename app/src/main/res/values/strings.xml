@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">CampusConnect</string>
+    <string name="tagline">Unified College Club Management &amp; Activity Coordination</string>
+    <string name="sign_in_google">Continue with Google</string>
+    <string name="sign_up_title">Complete Student Sign-Up</string>
+    <string name="sign_up_subtitle">Set up your campus profile to join clubs, coordinate events, and RSVP to activities.</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_events">Events</string>
+    <string name="nav_my_clubs">My Clubs</string>
+    <string name="nav_profile">Profile</string>
+    <string name="seed_clubs_cta">Load Starter Campus Clubs</string>
+    <string name="sign_out">Sign Out</string>
+</resources>

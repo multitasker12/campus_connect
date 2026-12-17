@@ -1,0 +1,6 @@
+{
+  "name": "CampusConnect",
+  "description": "A Unified College Club Management and Activity Coordination System with real Firebase authentication, club discovery, event RSVP coordination, and member management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

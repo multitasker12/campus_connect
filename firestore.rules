@@ -1,0 +1,412 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email_verified == true &&
+         request.auth.token.email == 'ds0617773@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Entity Validators
+    function isValidStudentProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.rollNumber is string && data.rollNumber.size() >= 2 && data.rollNumber.size() <= 32 &&
+             data.department is string && data.department.size() >= 2 && data.department.size() <= 60 &&
+             data.academicYear is string && data.academicYear.size() >= 2 && data.academicYear.size() <= 32 &&
+             data.campusRole in ['student', 'coordinator'] &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 240)) &&
+             (!('interests' in data) || (data.interests is list && data.interests.size() <= 6 && (data.interests.size() == 0 || data.interests[0] is string))) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCampusMember(data) {
+      return data.memberUid is string && data.memberUid.size() >= 2 && data.memberUid.size() <= 128 &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             data.rollNumber is string && data.rollNumber.size() >= 2 && data.rollNumber.size() <= 32 &&
+             data.department is string && data.department.size() >= 2 && data.department.size() <= 60 &&
+             data.academicYear is string && data.academicYear.size() >= 2 && data.academicYear.size() <= 32 &&
+             data.campusRole in ['student', 'coordinator'] &&
+             data.status in ['active', 'pending', 'rejected'] &&
+             data.joinedClubsLabel is string && data.joinedClubsLabel.size() <= 160 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminRecord(data, adminUid) {
+      return data.adminUid is string && data.adminUid == adminUid &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.label is string && data.label.size() >= 2 && data.label.size() <= 60 &&
+             data.addedBy is string && data.addedBy == request.auth.uid &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCampusNotice(data) {
+      return data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
+             data.body is string && data.body.size() >= 5 && data.body.size() <= 800 &&
+             data.category in ['General', 'Academic', 'Fest', 'Urgent'] &&
+             data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+             data.authorEmail is string && data.authorEmail.size() >= 3 && data.authorEmail.size() <= 120 &&
+             data.visibility == 'campus' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCoordinationTask(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 80 &&
+             data.dueLabel is string && data.dueLabel.size() >= 1 && data.dueLabel.size() <= 40 &&
+             data.priority in ['low', 'medium', 'high'] &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCampusTask(data) {
+      return data.creatorId is string && data.creatorId.size() >= 1 && data.creatorId.size() <= 128 &&
+             data.clubId is string && data.clubId.size() >= 1 && data.clubId.size() <= 128 &&
+             data.clubName is string && data.clubName.size() >= 2 && data.clubName.size() <= 80 &&
+             data.category in ['Tech', 'Arts', 'Sports', 'Music', 'Robotics', 'Literary', 'Community'] &&
+             data.bannerKey is string && data.bannerKey.size() >= 1 && data.bannerKey.size() <= 40 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.description is string && data.description.size() >= 4 && data.description.size() <= 400 &&
+             data.assigneeName is string && data.assigneeName.size() >= 2 && data.assigneeName.size() <= 80 &&
+             data.dueLabel is string && data.dueLabel.size() >= 1 && data.dueLabel.size() <= 60 &&
+             data.priority in ['low', 'medium', 'high'] &&
+             data.status in ['coming_soon', 'in_progress', 'completed', 'rejected'] &&
+             data.visibility == 'campus' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidClub(data) {
+      return data.name is string && data.name.size() >= 3 && data.name.size() <= 80 &&
+             data.category in ['Tech', 'Arts', 'Sports', 'Music', 'Robotics', 'Literary', 'Community'] &&
+             data.tagline is string && data.tagline.size() >= 3 && data.tagline.size() <= 120 &&
+             data.description is string && data.description.size() >= 10 && data.description.size() <= 800 &&
+             data.meetingSchedule is string && data.meetingSchedule.size() >= 3 && data.meetingSchedule.size() <= 80 &&
+             data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 80 &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.ownerName is string && data.ownerName.size() >= 2 && data.ownerName.size() <= 80 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 150 &&
+             data.memberUids[0] is string &&
+             data.memberCount is int && data.memberCount == data.memberUids.size() &&
+             data.visibility == 'campus' &&
+             data.bannerKey is string && data.bannerKey.size() >= 1 && data.bannerKey.size() <= 40 &&
+             (!('verified' in data) || data.verified is bool) &&
+             (!('clubStatus' in data) || data.clubStatus in ['active', 'suspended', 'pending', 'rejected']) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidClubAnnouncement(data, clubId) {
+      return data.clubId is string && data.clubId == clubId &&
+             data.authorId is string && data.authorId == request.auth.uid &&
+             data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 80 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
+             data.body is string && data.body.size() >= 5 && data.body.size() <= 600 &&
+             data.visibility == 'campus' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCampusEvent(data) {
+      return data.clubId is string && data.clubId.size() >= 1 && data.clubId.size() <= 128 &&
+             data.clubName is string && data.clubName.size() >= 3 && data.clubName.size() <= 80 &&
+             data.creatorId is string && data.creatorId.size() >= 1 && data.creatorId.size() <= 128 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
+             data.category in ['Tech', 'Music', 'Sports', 'Robotics', 'Arts', 'Literary', 'Community', 'Workshop', 'Hackathon', 'Meetup', 'Cultural', 'Seminar'] &&
+             (!('bannerKey' in data) || (data.bannerKey is string && data.bannerKey.size() >= 1 && data.bannerKey.size() <= 40)) &&
+             data.description is string && data.description.size() >= 10 && data.description.size() <= 800 &&
+             data.venue is string && data.venue.size() >= 2 && data.venue.size() <= 80 &&
+             data.eventDateLabel is string && data.eventDateLabel.size() >= 3 && data.eventDateLabel.size() <= 60 &&
+             data.eventEpochMillis is int && data.eventEpochMillis > 0 &&
+             data.capacity is int && data.capacity >= 5 && data.capacity <= 500 &&
+             data.rsvpUids is list && data.rsvpUids.size() <= data.capacity &&
+             (data.rsvpUids.size() == 0 || data.rsvpUids[0] is string) &&
+             data.rsvpCount is int && data.rsvpCount == data.rsvpUids.size() &&
+             data.status in ['coming_soon', 'in_progress', 'completed', 'rejected', 'upcoming', 'ongoing', 'cancelled'] &&
+             data.visibility == 'campus' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 1. Student Profiles (PII-isolated to owner)
+    match /users/{userId} {
+      allow get, list: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'email', 'rollNumber', 'department', 'academicYear', 'campusRole', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'email', 'rollNumber', 'department', 'academicYear', 'campusRole', 'bio', 'interests', 'createdAt', 'updatedAt']) &&
+                       isValidStudentProfile(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidStudentProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().email == existing().email &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'rollNumber', 'department', 'academicYear', 'campusRole', 'bio', 'interests', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Personal Coordination Tasks
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'clubName', 'dueLabel', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'clubName', 'dueLabel', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidCoordinationTask(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(taskId) &&
+                         isValidCoordinationTask(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'clubName', 'dueLabel', 'priority', 'completed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
+      }
+    }
+
+    // 2. Campus Members Roster (No passwords or private email leaks; Admin moderates status)
+    match /campus_members/{memberId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() &&
+                       isValidId(memberId) &&
+                       incoming().keys().hasAll(['memberUid', 'fullName', 'rollNumber', 'department', 'academicYear', 'campusRole', 'status', 'joinedClubsLabel', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['memberUid', 'fullName', 'rollNumber', 'department', 'academicYear', 'campusRole', 'status', 'joinedClubsLabel', 'createdAt', 'updatedAt']) &&
+                       (incoming().memberUid == request.auth.uid || memberId.matches('^seed_member_.*$') || isAdmin()) &&
+                       isValidCampusMember(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(memberId) &&
+                       isValidCampusMember(incoming()) &&
+                       incoming().memberUid == existing().memberUid &&
+                       incoming().createdAt == existing().createdAt && (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'campusRole', 'joinedClubsLabel', 'updatedAt'])
+                         ) || (
+                           existing().memberUid == request.auth.uid &&
+                           incoming().status == existing().status &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'rollNumber', 'department', 'academicYear', 'campusRole', 'joinedClubsLabel', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isSignedIn() && isValidId(memberId) && (existing().memberUid == request.auth.uid || isAdmin());
+    }
+
+    // 3. Campus Category Tasks (Visible across clubs, status controlled by Admin Console)
+    match /campus_tasks/{taskId} {
+      allow get: if isSignedIn() && isValidId(taskId) && (existing().visibility == 'campus' || isAdmin());
+      allow list: if isSignedIn() && (resource.data.visibility == 'campus' || isAdmin());
+      allow create: if isSignedIn() &&
+                       isValidId(taskId) &&
+                       incoming().creatorId == request.auth.uid &&
+                       incoming().keys().hasAll(['creatorId', 'clubId', 'clubName', 'category', 'bannerKey', 'title', 'description', 'assigneeName', 'dueLabel', 'priority', 'status', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['creatorId', 'clubId', 'clubName', 'category', 'bannerKey', 'title', 'description', 'assigneeName', 'dueLabel', 'priority', 'status', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidCampusTask(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(taskId) &&
+                       isValidCampusTask(incoming()) &&
+                       incoming().creatorId == existing().creatorId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'priority', 'title', 'description', 'assigneeName', 'dueLabel', 'updatedAt'])
+                         ) || (
+                           existing().creatorId == request.auth.uid &&
+                           incoming().status == existing().status &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'assigneeName', 'dueLabel', 'priority', 'updatedAt'])
+                         )
+                       );
+      allow delete: if isSignedIn() && isValidId(taskId) && (existing().creatorId == request.auth.uid || isAdmin());
+    }
+
+    // 4. Delegated Admin Roster (controlled by ds0617773@gmail.com or existing admins)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+                       isValidId(adminUid) &&
+                       incoming().keys().hasAll(['adminUid', 'email', 'label', 'addedBy', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['adminUid', 'email', 'label', 'addedBy', 'createdAt', 'updatedAt']) &&
+                       isValidAdminRecord(incoming(), adminUid);
+      allow update: if isAdmin() &&
+                       isValidId(adminUid) &&
+                       isValidAdminRecord(incoming(), adminUid) &&
+                       incoming().adminUid == existing().adminUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['email', 'label', 'addedBy', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    // 5. Official Campus Notices (Admin-published, Campus-readable)
+    match /notices/{noticeId} {
+      allow get: if isSignedIn() && isValidId(noticeId) && existing().visibility == 'campus';
+      allow list: if isSignedIn() && resource.data.visibility == 'campus';
+      allow create: if isAdmin() &&
+                       isValidId(noticeId) &&
+                       incoming().keys().hasAll(['title', 'body', 'category', 'authorName', 'authorEmail', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'body', 'category', 'authorName', 'authorEmail', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidCampusNotice(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(noticeId) &&
+                       isValidCampusNotice(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'authorName', 'authorEmail', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(noticeId);
+    }
+
+    // 6. Campus Clubs (with Admin Moderation)
+    match /clubs/{clubId} {
+      allow get: if isSignedIn() && isValidId(clubId) && (existing().visibility == 'campus' || request.auth.uid in existing().memberUids || isAdmin());
+      allow list: if isSignedIn() && (resource.data.visibility == 'campus' || request.auth.uid in resource.data.memberUids || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(clubId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       incoming().memberUids.size() == 1 &&
+                       (!('verified' in incoming()) || incoming().verified == false || isAdmin()) &&
+                       (!('clubStatus' in incoming()) || incoming().clubStatus == 'active' || isAdmin()) &&
+                       incoming().keys().hasAll(['name', 'category', 'tagline', 'description', 'meetingSchedule', 'venue', 'ownerId', 'ownerName', 'memberUids', 'memberCount', 'visibility', 'bannerKey', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'category', 'tagline', 'description', 'meetingSchedule', 'venue', 'ownerId', 'ownerName', 'memberUids', 'memberCount', 'visibility', 'bannerKey', 'verified', 'clubStatus', 'createdAt', 'updatedAt']) &&
+                       isValidClub(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(clubId) &&
+                       isValidClub(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'tagline', 'description', 'meetingSchedule', 'venue', 'bannerKey', 'verified', 'clubStatus', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().ownerId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'tagline', 'description', 'meetingSchedule', 'venue', 'bannerKey', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().visibility == 'campus' &&
+                           (!('clubStatus' in existing()) || existing().clubStatus == 'active') &&
+                           !(request.auth.uid in existing().memberUids) &&
+                           request.auth.uid in incoming().memberUids &&
+                           incoming().memberUids.hasAll(existing().memberUids) &&
+                           incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'memberCount', 'updatedAt'])
+                         ) ||
+                         (
+                           request.auth.uid != existing().ownerId &&
+                           request.auth.uid in existing().memberUids &&
+                           !(request.auth.uid in incoming().memberUids) &&
+                           existing().memberUids.hasAll(incoming().memberUids) &&
+                           incoming().memberUids.size() == existing().memberUids.size() - 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'memberCount', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(clubId) && (existing().ownerId == request.auth.uid || isAdmin());
+
+      match /announcements/{announcementId} {
+        allow get: if isSignedIn() && isValidId(clubId) && isValidId(announcementId) && existing().visibility == 'campus';
+        allow list: if isSignedIn() && isValidId(clubId) && resource.data.visibility == 'campus';
+        allow create: if isSignedIn() &&
+                         isValidId(clubId) &&
+                         isValidId(announcementId) &&
+                         incoming().keys().hasAll(['clubId', 'authorId', 'authorName', 'title', 'body', 'visibility', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['clubId', 'authorId', 'authorName', 'title', 'body', 'visibility', 'createdAt', 'updatedAt']) &&
+                         isValidClubAnnouncement(incoming(), clubId) &&
+                         exists(/databases/$(database)/documents/clubs/$(clubId)) &&
+                         (get(/databases/$(database)/documents/clubs/$(clubId)).data.ownerId == request.auth.uid || isAdmin());
+        allow delete: if isSignedIn() &&
+                         isValidId(clubId) &&
+                         isValidId(announcementId) &&
+                         (existing().authorId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // 7. Campus Events & Activity Coordination (with Admin Override)
+    match /events/{eventId} {
+      allow get: if isSignedIn() && isValidId(eventId) && (existing().visibility == 'campus' || request.auth.uid in existing().rsvpUids || isAdmin());
+      allow list: if isSignedIn() && (resource.data.visibility == 'campus' || request.auth.uid in resource.data.rsvpUids || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(eventId) &&
+                       incoming().creatorId == request.auth.uid &&
+                       incoming().keys().hasAll(['clubId', 'clubName', 'creatorId', 'title', 'category', 'description', 'venue', 'eventDateLabel', 'eventEpochMillis', 'capacity', 'rsvpUids', 'rsvpCount', 'status', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['clubId', 'clubName', 'creatorId', 'title', 'category', 'bannerKey', 'description', 'venue', 'eventDateLabel', 'eventEpochMillis', 'capacity', 'rsvpUids', 'rsvpCount', 'status', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidCampusEvent(incoming()) &&
+                       exists(/databases/$(database)/documents/clubs/$(incoming().clubId)) &&
+                       (request.auth.uid in get(/databases/$(database)/documents/clubs/$(incoming().clubId)).data.memberUids || isAdmin());
+
+      allow update: if isSignedIn() &&
+                       isValidId(eventId) &&
+                       isValidCampusEvent(incoming()) &&
+                       incoming().clubId == existing().clubId &&
+                       incoming().creatorId == existing().creatorId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'bannerKey', 'description', 'venue', 'eventDateLabel', 'eventEpochMillis', 'capacity', 'status', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().status in ['coming_soon', 'in_progress', 'upcoming', 'ongoing'] &&
+                           existing().creatorId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'bannerKey', 'description', 'venue', 'eventDateLabel', 'eventEpochMillis', 'capacity', 'status', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().status in ['coming_soon', 'in_progress', 'upcoming', 'ongoing'] &&
+                           existing().visibility == 'campus' &&
+                           !(request.auth.uid in existing().rsvpUids) &&
+                           request.auth.uid in incoming().rsvpUids &&
+                           incoming().rsvpUids.hasAll(existing().rsvpUids) &&
+                           incoming().rsvpUids.size() == existing().rsvpUids.size() + 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['rsvpUids', 'rsvpCount', 'updatedAt'])
+                         ) ||
+                         (
+                           existing().status in ['coming_soon', 'in_progress', 'upcoming', 'ongoing'] &&
+                           request.auth.uid in existing().rsvpUids &&
+                           !(request.auth.uid in incoming().rsvpUids) &&
+                           existing().rsvpUids.hasAll(incoming().rsvpUids) &&
+                           incoming().rsvpUids.size() == existing().rsvpUids.size() - 1 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['rsvpUids', 'rsvpCount', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(eventId) && (existing().creatorId == request.auth.uid || isAdmin());
+    }
+  }
+}

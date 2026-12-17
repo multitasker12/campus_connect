@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Registered university student profile created during account onboarding.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "department": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "campusRole": { "type": "string", "enum": ["student", "coordinator"] },
+        "bio": { "type": "string" },
+        "interests": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "email", "rollNumber", "department", "academicYear", "campusRole", "createdAt", "updatedAt"]
+    },
+    "CampusMember": {
+      "title": "CampusMember",
+      "description": "Public campus student roster (without passwords or private credentials) managed from Admin Console.",
+      "type": "object",
+      "properties": {
+        "memberUid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "department": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "campusRole": { "type": "string", "enum": ["student", "coordinator"] },
+        "status": { "type": "string", "enum": ["active", "pending", "rejected"] },
+        "joinedClubsLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUid", "fullName", "rollNumber", "department", "academicYear", "campusRole", "status", "joinedClubsLabel", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Delegated campus administrator entry managed by the primary admin.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "email": { "type": "string" },
+        "label": { "type": "string" },
+        "addedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "email", "label", "addedBy", "createdAt", "updatedAt"]
+    },
+    "CampusNotice": {
+      "title": "CampusNotice",
+      "description": "Official campus-wide notice broadcast from the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["General", "Academic", "Fest", "Urgent"] },
+        "authorName": { "type": "string" },
+        "authorEmail": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "authorName", "authorEmail", "visibility", "createdAt", "updatedAt"]
+    },
+    "CoordinationTask": {
+      "title": "CoordinationTask",
+      "description": "Personal checklist task owned by an individual student.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "clubName": { "type": "string" },
+        "dueLabel": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "clubName", "dueLabel", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "CampusTask": {
+      "title": "CampusTask",
+      "description": "Club & category coordination task across campus clubs controlled via Admin Console.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string" },
+        "clubId": { "type": "string" },
+        "clubName": { "type": "string" },
+        "category": { "type": "string" },
+        "bannerKey": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "assigneeName": { "type": "string" },
+        "dueLabel": { "type": "string" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["coming_soon", "in_progress", "completed", "rejected"] },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "clubId", "clubName", "category", "bannerKey", "title", "description", "assigneeName", "dueLabel", "priority", "status", "visibility", "createdAt", "updatedAt"]
+    },
+    "Club": {
+      "title": "Club",
+      "description": "College student club or society listed in the campus directory.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Tech", "Arts", "Sports", "Music", "Robotics", "Literary", "Community"] },
+        "tagline": { "type": "string" },
+        "description": { "type": "string" },
+        "meetingSchedule": { "type": "string" },
+        "venue": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "memberCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "bannerKey": { "type": "string" },
+        "verified": { "type": "boolean" },
+        "clubStatus": { "type": "string", "enum": ["active", "suspended", "pending", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "tagline", "description", "meetingSchedule", "venue", "ownerId", "ownerName", "memberUids", "memberCount", "visibility", "bannerKey", "createdAt", "updatedAt"]
+    },
+    "ClubAnnouncement": {
+      "title": "ClubAnnouncement",
+      "description": "Official announcement or coordination update posted by a club owner or admin.",
+      "type": "object",
+      "properties": {
+        "clubId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clubId", "authorId", "authorName", "title", "body", "visibility", "createdAt", "updatedAt"]
+    },
+    "CampusEvent": {
+      "title": "CampusEvent",
+      "description": "Scheduled campus club activity or event with banner artwork and RSVP tracking.",
+      "type": "object",
+      "properties": {
+        "clubId": { "type": "string" },
+        "clubName": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "bannerKey": { "type": "string" },
+        "description": { "type": "string" },
+        "venue": { "type": "string" },
+        "eventDateLabel": { "type": "string" },
+        "eventEpochMillis": { "type": "integer" },
+        "capacity": { "type": "integer" },
+        "rsvpUids": { "type": "array" },
+        "rsvpCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["coming_soon", "in_progress", "completed", "rejected", "upcoming", "ongoing", "cancelled"] },
+        "visibility": { "type": "string", "enum": ["campus"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clubId", "clubName", "creatorId", "title", "category", "description", "venue", "eventDateLabel", "eventEpochMillis", "capacity", "rsvpUids", "rsvpCount", "status", "visibility", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "StudentProfile", "description": "Private student profile scoped to owner UID." },
+    "/users/{userId}/tasks/{taskId}": { "schema": "CoordinationTask", "description": "Personal tasks owned by student." },
+    "/campus_members/{memberId}": { "schema": "CampusMember", "description": "Campus student directory managed by Admin Console (no passwords)." },
+    "/campus_tasks/{taskId}": { "schema": "CampusTask", "description": "Category-wise club activity tasks controlled via Admin Console." },
+    "/admins/{adminUid}": { "schema": "AdminRecord", "description": "Delegated admin roster controlled by ds0617773@gmail.com." },
+    "/notices/{noticeId}": { "schema": "CampusNotice", "description": "Official campus-wide announcements managed by admins." },
+    "/clubs/{clubId}": { "schema": "Club", "description": "Campus club directory with admin moderation." },
+    "/clubs/{clubId}/announcements/{announcementId}": { "schema": "ClubAnnouncement", "description": "Club announcements." },
+    "/events/{eventId}": { "schema": "CampusEvent", "description": "Club events with images, RSVP seats, and admin status governance." }
+  }
+}

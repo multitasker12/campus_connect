@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect v1.0.0 — Project Presentation</title>
+  <style>
+    :root {
+      --bg: linear-gradient(160deg, #FFFFFF 0%, #FFF4F7 55%, #FCE7EF 100%);
+      --surface: #FFFFFF;
+      --ink: #2A1621;
+      --muted: #6C4D5D;
+      --rose: #C8235D;
+      --plum: #8E44AD;
+      --border: #F2D6E2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .deck {
+      width: 100%;
+      max-width: 980px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 18px 48px rgba(200, 35, 93, 0.08);
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      background: var(--rose);
+      color: #fff;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .slide {
+      display: none;
+      padding: 46px 44px;
+      min-height: 490px;
+    }
+    .slide.active { display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+    .pill {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #FFD8E6;
+      color: #5E0A2A;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .pill.alt {
+      background: #F4E1F9;
+      color: #461758;
+    }
+    h1 { font-size: 40px; line-height: 1.15; }
+    h2 { font-size: 30px; line-height: 1.2; }
+    p { font-size: 18px; line-height: 1.6; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-top: 6px;
+    }
+    .card {
+      background: #FFF9FB;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card h3 { font-size: 16px; margin-bottom: 6px; color: var(--ink); }
+    .card p { font-size: 14px; line-height: 1.5; }
+    ul { padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+    li { font-size: 17px; line-height: 1.5; color: var(--ink); }
+    code {
+      background: #FCEAF1;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      border-top: 1px solid var(--border);
+      background: #FFF7FA;
+    }
+    button {
+      background: var(--rose);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="topbar">
+      <span>CampusConnect • app.campus.connect • v1.0.0</span>
+      <span id="counter">Slide 1 / 9</span>
+    </div>
+
+    <section class="slide active">
+      <span class="pill">Project Presentation • v1.0.0</span>
+      <h1>CampusConnect</h1>
+      <p>A Unified College Club Management, Activity Coordination &amp; Governance System in Kotlin, Jetpack Compose (White-Pink M3 Theme), Firebase Auth &amp; Cloud Firestore.</p>
+      <div class="grid">
+        <div class="card"><h3>Developer</h3><p>Ayush Raj (GitHub: @Ayushraaj19)</p></div>
+        <div class="card"><h3>Package &amp; Build</h3><p><code>app.campus.connect</code> • v1.0.0 (Code 1)</p></div>
+        <div class="card"><h3>Admin Identity</h3><p><code>ds0617773@gmail.com</code> + Delegated Co-Admins</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="pill">01 • Problem Statement</span>
+      <h2>Why Campus Club Coordination Breaks Down</h2>
+      <ul>
+        <li>Club discovery across Tech, Music, Sports, Robotics, Arts, Literary &amp; Community groups is fragmented.</li>
+        <li>Manual RSVP spreadsheets allow overbooking and unclear event states.</li>
+        <li>Task assignments and campus member approvals lack real-time tracking.</li>
+        <li>Campus administrators need a unified mobile governance console with zero password exposure.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <span class="pill">02 • Complete Feature Set</span>
+      <h2>Rich Pre-Seeded Content &amp; Real-Time Control</h2>
+      <div class="grid">
+        <div class="card"><h3>7 Visual Categories</h3><p>Custom photography across Tech, Music, Sports, Robotics, Arts, Literary &amp; Community clubs.</p></div>
+        <div class="card"><h3>21 Events &amp; 14 Tasks</h3><p>Covering Coming Soon, In Process, Completed &amp; Rejected statuses with live filters.</p></div>
+        <div class="card"><h3>6 Campus Members</h3><p>Pre-seeded member directory moderated in Admin Console — zero passwords exposed.</p></div>
+        <div class="card"><h3>5-Tab Admin Console</h3><p>Real-time control of Clubs, Events, Tasks, Users &amp; Campus Notices.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="pill">03 • Architecture &amp; Middleware</span>
+      <h2>Clean MVVM + Portable <code>FirebaseMiddleware.kt</code></h2>
+      <ul>
+        <li><strong>UI Layer:</strong> Jetpack Compose Material 3 with a Light White-to-Soft-Pink gradient theme and adaptive Navigation Bar / Rail.</li>
+        <li><strong>Middleware Layer:</strong> <code>FirebaseMiddleware.kt</code> centralizes Admin Email, Project ID, Database ID, Web Client ID &amp; SHA fingerprints.</li>
+        <li><strong>Data Layer:</strong> <code>CampusRepository</code> runs real-time Firestore <code>snapshots()</code> and atomic <code>runTransaction</code> counters.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <span class="pill">04 • Authentication &amp; Sign-Up</span>
+      <h2>Manual Sign-In / Sign-Up + OR Sync with Google</h2>
+      <ul>
+        <li><strong>Manual Auth:</strong> Empty Email &amp; Password Sign-In and Sign-Up forms (no autofill buttons or pre-filled secrets).</li>
+        <li><strong>OR Sync with Google:</strong> One-tap Google authentication via Jetpack <code>CredentialManager</code>.</li>
+        <li><strong>Onboarding:</strong> New users register Roll ID, Department, Year, Role, Bio, and Interests into <code>/users/{uid}</code>.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <span class="pill alt">05 • Admin Governance</span>
+      <h2>Full 5-Tab Campus Admin Console</h2>
+      <div class="grid">
+        <div class="card"><h3>Clubs Moderation</h3><p>Verify societies, toggle Active / Suspended / Rejected, or sync the full directory.</p></div>
+        <div class="card"><h3>Events &amp; Tasks</h3><p>Switch Coming Soon, In Process, Completed, and Rejected states in real time.</p></div>
+        <div class="card"><h3>Users Roster</h3><p>Approve, pend, or reject members (no passwords stored/displayed) + delegate Co-Admins.</p></div>
+        <div class="card"><h3>Official Notices</h3><p>Broadcast General, Academic, Fest &amp; Urgent alerts directly to student feeds.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="pill">06 • Zero-Trust Security</span>
+      <h2>Firestore Schema &amp; Server-Enforced Rules</h2>
+      <div class="grid">
+        <div class="card"><h3>/users/{uid} &amp; /tasks</h3><p>Student PII and personal checklists strictly isolated to owner UID.</p></div>
+        <div class="card"><h3>/campus_members</h3><p>Public member directory without passwords or private emails; admin status moderation.</p></div>
+        <div class="card"><h3>/events &amp; /campus_tasks</h3><p>Capacity-enforced RSVP transactions and admin-moderated activity lifecycles.</p></div>
+        <div class="card"><h3>/admins &amp; /notices</h3><p>Verified-email &amp; roster-backed <code>isAdmin()</code> protects all governance writes.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="pill">07 • GitHub Workspace CI/CD</span>
+      <h2>Automated Android CI Without Build Failures</h2>
+      <ul>
+        <li><code>FirebaseMiddleware.resolveWebClientId()</code> eliminates <code>Unresolved reference 'default_web_client_id'</code> errors on CI.</li>
+        <li><code>.github/workflows/android-ci.yml</code> accepts SDK licenses cleanly in <code>$ANDROID_HOME</code> and ensures <code>.env</code> &amp; <code>debug.keystore</code>.</li>
+        <li>Compiles Kotlin, runs unit tests, and packages <code>CampusConnect-v1.0.0.apk</code> automatically.</li>
+      </ul>
+    </section>
+
+    <section class="slide">
+      <span class="pill alt">08 • Conclusion</span>
+      <h2>Deliverables Ready in <code>public/</code></h2>
+      <p>CampusConnect v1.0.0 (<code>app.campus.connect</code>) unifies 7-category club discovery, live events &amp; tasks, and 5-tab administrative governance.</p>
+      <div class="grid">
+        <div class="card"><h3>Installable APK</h3><p><code>public/CampusConnect-v1.0.0.apk</code></p></div>
+        <div class="card"><h3>Documentation</h3><p>Project Report, HTML Presentation &amp; Live Demo Script in <code>public/</code></p></div>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button id="prevBtn" onclick="move(-1)">Previous</button>
+      <button id="nextBtn" onclick="move(1)">Next</button>
+    </div>
+  </div>
+  <script>
+    let idx = 0;
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = `Slide ${idx + 1} / ${slides.length}`;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === slides.length - 1;
+    }
+    function move(delta) {
+      idx = Math.max(0, Math.min(slides.length - 1, idx + delta));
+      render();
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') move(1);
+      if (e.key === 'ArrowLeft') move(-1);
+    });
+    render();
+  </script>
+</body>
+</html>
